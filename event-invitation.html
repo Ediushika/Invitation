@@ -1,1 +1,80 @@
-index.html
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bride To Be party</title>
+<meta name="claude:search" content="A scrolling  Bride To Be invitation. Tap to open, then see photos, date, countdown, venue directions and send wishes. Soft blush pink with deep rose.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fdf1f4;--card:#fff;--ink:#5b2a3c;--rose:#b8145a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a111c;--card:#3b1a29;--ink:#f8dbe5;--rose:#d8347a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a111c;--card:#3b1a29;--ink:#f8dbe5;--rose:#d8347a}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.15rem/1.5 "Cormorant Garamond",serif;text-align:center}
+main,#cover{max-width:430px;margin:auto}
+#cover{min-height:92vh;display:grid;place-content:center;gap:1rem;padding:1.5rem}
+h1,h2{font-family:"Dancing Script",cursive;color:var(--rose);line-height:1.2;margin:.3em 0}
+h1{font-size:3rem}h2{font-size:2.2rem}
+section{padding:2.5rem 1.5rem}
+.btn{display:inline-block;background:var(--rose);color:#fff;border:0;border-radius:99px;padding:.8em 1.8em;font:600 1.05rem "Cormorant Garamond",serif;text-decoration:none;cursor:pointer}
+.photo{aspect-ratio:4/5;width:78%;margin:1rem auto;border-radius:200px 200px 16px 16px;background:var(--card);border:6px solid var(--card);box-shadow:0 6px 24px #b8145a33;display:grid;place-items:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+#count{display:flex;justify-content:center;gap:.6rem}
+#count div{background:var(--card);border-radius:12px;padding:.6rem;min-width:70px}
+#count b{display:block;font-size:1.6rem;color:var(--rose)}
+textarea{width:100%;padding:.8rem;border-radius:12px;border:1px solid var(--rose);background:var(--card);color:var(--ink);font:inherit;margin-bottom:.8rem}
+main{display:none;animation:in .8s}
+@keyframes in{from{opacity:0;transform:translateY(30px)}}
+@media (prefers-reduced-motion:reduce){main{animation:none}}
+</style>
+</head>
+<body>
+<div id="cover">
+  <div aria-hidden="true" style="font-size:4rem">🌸💍🌸</div>
+  <h1 class="name"></h1>
+  <p>is going to be a bride</p>
+  <button class="btn" id="open">Open invitation</button>
+</div>
+<main>
+  <section><p>Come celebrate our bride-to-be</p><h1 class="name"></h1><div class="photo" data-i="0">Photo 1</div><p>Join us for an afternoon of laughter, love and happy memories before her big day.</p></section>
+  <section><h2>Our moments</h2><div class="photo" data-i="1">Photo 2</div><div class="photo" data-i="2">Photo 3</div></section>
+  <section><h2>Save the date</h2><p id="date"></p><div id="count"></div></section>
+  <section><h2 id="venue"></h2><p id="city"></p><a class="btn" id="map" target="_blank" rel="noopener">Get directions</a></section>
+  <section><h2>Best wishes</h2><textarea id="msg" rows="3" aria-label="Your wish" placeholder="Write your wish for the bride"></textarea><a class="btn" id="send" target="_blank" rel="noopener">Send on WhatsApp</a></section>
+</main>
+<script>
+// Change your party details here
+const party = {
+  name: "Madushika Dilrukshi",
+  when: "2027-01-06T16:00:00+05:30",
+  dateText: "Saturday, 06 January 2027 at 4.00 pm",
+  venue: "at Home",
+  city: "Tamarind Hill, Galle, Sri Lanka",
+  photos: ["photo1.jpeg", "photo2.jpeg", "photo3.jpeg"]   // e.g. "photo1.jpg"
+};
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".name").forEach(e => e.textContent = party.name);
+$("date").textContent = party.dateText;
+$("venue").textContent = party.venue;
+$("city").textContent = party.city;
+$("map").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(party.venue + ", " + party.city);
+document.querySelectorAll(".photo").forEach(box => {
+  const src = party.photos[box.dataset.i];
+  if (!src) return;
+  const img = new Image();
+  img.src = src; img.alt = "Photo of the bride";
+  box.replaceChildren(img);
+});
+function tick(){
+  let s = Math.max(0, Math.floor((new Date(party.when) - Date.now()) / 1000));
+  const parts = [["Days", s/86400], ["Hours", s%86400/3600], ["Mins", s%3600/60], ["Secs", s%60]];
+  $("count").innerHTML = parts.map(([l,v]) => `<div><b>${Math.floor(v)}</b>${l}</div>`).join("");
+}
+tick(); setInterval(tick, 1000);
+const link = () => $("send").href = "https://wa.me/?text=" + encodeURIComponent($("msg").value || "Congratulations to the bride-to-be!");
+$("msg").oninput = link; link();
+$("open").onclick = () => { $("cover").style.display = "none"; document.querySelector("main").style.display = "block"; scrollTo(0,0); };
+</script>
+</body>
+</html>
